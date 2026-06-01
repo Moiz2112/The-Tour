@@ -12,15 +12,9 @@ const DB = process.env.DATABASE.replace(
   process.env.DATABASE_PASSWORD
 );
 
-mongoose
-  .connect(DB, {
-    useNewUrlParser: true,
-    useCreateIndex: true,
-    useFindAndModify: false,
-  })
-  .then(() => {
-    console.log('DB connection successful');
-  });
+mongoose.connect(DB).then(() => {
+  console.log('DB connection successful!');
+});
 
 // READ JSON FILE (convert json to javascript objects)
 const tours = JSON.parse(fs.readFileSync(`${__dirname}/tours.json`, 'utf-8'));

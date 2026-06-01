@@ -12,6 +12,16 @@ const signToken = (id) =>
     expiresIn: process.env.JWT_EXPIRES_IN,
   });
 
+const isHtmlPageRequest = (req) =>
+  req.method === 'GET' &&
+  !req.originalUrl.startsWith('/api') &&
+  Boolean(req.accepts('html'));
+
+const redirectToLogin = (req, res) => {
+  const nextUrl = encodeURIComponent(req.originalUrl || '/');
+  return res.redirect(`/login?next=${nextUrl}`);
+};
+
 const createSendToken = (user, statusCode, res) => {
   const token = signToken(user._id);
   //console.log(user._id);
@@ -42,24 +52,48 @@ const createSendToken = (user, statusCode, res) => {
   });
 };
 
-exports.signup = catchAsync(async (req, res, next) => {
-  //const newUser = await User.create(req.body);
-  const newUser = await User.create({
-    username: req.body.username,
-    email: req.body.email,
-    password: req.body.password,
-    passwordConfirm: req.body.passwordConfirm,
-    /*     passwordChangedAt: req.body.passwordChangedAt,
-    role: req.body.role, */
-  });
+exports.signup = async (req, res, next) => {
+  try {
+    console.log('Signup attempt with:', {username: req.body.username, email: req.body.email});
+    
+    const newUser = await User.create({
+      username: req.body.username,
+      email: req.body.email,
+      password: req.body.password,
+      passwordConfirm: req.body.passwordConfirm,
+    });
+    
+    console.log('User created successfully:', newUser._id);
 
-  // send welcome email after sign up an account
-  const url = `${req.protocol}://${req.get('host')}/mypage`;
-  await new Email(newUser, url).sendWellcome();
+    const token = signToken(newUser._id);
+    console.log('Token generated');
+    
+    const cookieOptions = {
+      expires: new Date(
+        Date.now() + process.env.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000
+      ),
+      httpOnly: true,
+    };
 
-  // generate jwt token
-  createSendToken(newUser, 201, res);
-});
+    if (process.env.NODE_ENV === 'production') cookieOptions.secure = true;
+    res.cookie('jwt', token, cookieOptions);
+
+    res.status(201).json({
+      status: 'success',
+      token,
+      data: {
+        user: newUser,
+      },
+    });
+  } catch (err) {
+    console.error('Signup error details:', {
+      message: err.message,
+      code: err.code,
+      name: err.name
+    });
+    next(err);
+  }
+};
 
 exports.login = catchAsync(async (req, res, next) => {
   // ES6 destructuring to get login crediential from req body
@@ -99,19 +133,35 @@ exports.protect = catchAsync(async (req, res, next) => {
   }
 
   if (!token) {
+    if (isHtmlPageRequest(req)) {
+      return redirectToLogin(req, res);
+    }
     return next(
       new AppError('Unauthorized access. Please log in to access.', 401)
     );
   }
 
-  // verify token
-  const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+  let decoded;
+  try {
+    // verify token
+    decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+  } catch (err) {
+    if (isHtmlPageRequest(req)) {
+      return redirectToLogin(req, res);
+    }
+
+    return next(err);
+  }
   //console.log(decoded);
 
   // check if user still exists
   const currentUser = await User.findById(decoded.id);
 
   if (!currentUser) {
+    if (isHtmlPageRequest(req)) {
+      return redirectToLogin(req, res);
+    }
+
     const err = new AppError(
       'The user belonging to this token does no longer exist',
       401
@@ -121,6 +171,10 @@ exports.protect = catchAsync(async (req, res, next) => {
 
   // check if user changed password after the token was issued
   if (currentUser.changePasswordAfter(decoded.iat)) {
+    if (isHtmlPageRequest(req)) {
+      return redirectToLogin(req, res);
+    }
+
     const err = new AppError(
       'You changed password recently. Please log in again.',
       401

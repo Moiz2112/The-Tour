@@ -33,6 +33,13 @@ const hideAlert = () => {
   }
 };
 
+const getPostLoginRedirect = () => {
+  const params = new URLSearchParams(window.location.search);
+  const nextUrl = params.get('next');
+
+  return nextUrl && nextUrl.startsWith('/') ? nextUrl : '/';
+};
+
 const login = async (email, password) => {
   await axios({
     method: 'POST',
@@ -48,7 +55,7 @@ const login = async (email, password) => {
         showAlert('success', 'You log in successfully.');
 
         window.setTimeout(() => {
-          location.assign('/');
+          location.assign(getPostLoginRedirect());
         }, 1000);
       }
     })

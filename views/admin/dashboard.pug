@@ -1,0 +1,110 @@
+extends adminBase
+
+block content
+  - var dashboardStats = typeof stats !== 'undefined' && stats ? stats : {};
+  - var bookings = typeof recentBookings !== 'undefined' && recentBookings ? recentBookings : [];
+  - var reviews = typeof recentReviews !== 'undefined' && recentReviews ? recentReviews : [];
+  - var formatDate = function(value) { return value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'; };
+
+  .space-y-8
+    .flex.flex-col.gap-3(class='sm:flex-row sm:items-center sm:justify-between')
+      div
+        h1.text-3xl.font-bold.text-slate-900 Admin Dashboard
+        p.text-sm.text-slate-500 A quick overview of tours, users, bookings, and reviews.
+      .flex.flex-wrap.gap-3
+        a.inline-flex.items-center.rounded-lg.bg-slate-900.px-4.py-2.text-sm.font-semibold.text-white.transition(href='/admin/api/tours' class='hover:bg-slate-800')
+          | Manage Tours
+        a.inline-flex.items-center.rounded-lg.bg-amber-500.px-4.py-2.text-sm.font-semibold.text-white.transition(href='/admin/api/users' class='hover:bg-amber-600')
+          | View Users
+
+    .grid.grid-cols-1.gap-6(class='md:grid-cols-2 lg:grid-cols-4')
+      .rounded-2xl.bg-gradient-to-br.from-amber-400.to-amber-600.p-6.text-white.shadow-lg
+        p.text-sm.font-medium.opacity-90 Total Tours
+        p.mt-3.text-4xl.font-bold= dashboardStats.totalTours || 0
+      .rounded-2xl.bg-gradient-to-br.from-blue-400.to-blue-600.p-6.text-white.shadow-lg
+        p.text-sm.font-medium.opacity-90 Total Users
+        p.mt-3.text-4xl.font-bold= dashboardStats.totalUsers || 0
+      .rounded-2xl.bg-gradient-to-br.from-green-400.to-green-600.p-6.text-white.shadow-lg
+        p.text-sm.font-medium.opacity-90 Total Bookings
+        p.mt-3.text-4xl.font-bold= dashboardStats.totalBookings || 0
+      .rounded-2xl.bg-gradient-to-br.from-purple-400.to-purple-600.p-6.text-white.shadow-lg
+        p.text-sm.font-medium.opacity-90 Total Reviews
+        p.mt-3.text-4xl.font-bold= dashboardStats.totalReviews || 0
+
+    .grid.grid-cols-1.gap-6(class='lg:grid-cols-3')
+      .rounded-2xl.bg-white.p-6.shadow-sm.ring-1.ring-slate-200(class='lg:col-span-2')
+        .mb-5.flex.items-center.justify-between
+          h2.text-lg.font-semibold.text-slate-900 Recent Bookings
+          a.text-sm.font-medium.text-amber-600.transition(href='/admin/api/bookings' class='hover:text-amber-700')
+            | See all
+        if bookings.length
+          .overflow-x-auto
+            table.min-w-full.divide-y.divide-slate-200
+              thead.bg-slate-50
+                tr
+                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 User
+                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Tour
+                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Price
+                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Date
+              tbody.divide-y.divide-slate-100.bg-white
+                each booking in bookings
+                  tr.transition(class='hover:bg-slate-50')
+                    td.px-4.py-4.text-sm.font-medium.text-slate-900= booking.user && booking.user.username ? booking.user.username : 'Unknown user'
+                    td.px-4.py-4.text-sm.text-slate-600= booking.tour && booking.tour.name ? booking.tour.name : 'Unknown tour'
+                    td.px-4.py-4.text-sm.text-slate-600 $#{booking.price || 0}
+                    td.px-4.py-4.text-sm.text-slate-600= formatDate(booking.createdAt)
+        else
+          .rounded-xl.border.border-dashed.border-slate-300.p-8.text-center.text-sm.text-slate-500
+            | No bookings found yet.
+
+      .rounded-2xl.bg-white.p-6.shadow-sm.ring-1.ring-slate-200
+        .mb-5.flex.items-center.justify-between
+          h2.text-lg.font-semibold.text-slate-900 Quick Links
+        .space-y-3
+          a.flex.items-center.justify-between.rounded-xl.border.border-slate-200.p-4.text-sm.font-medium.text-slate-700.transition(href='/admin/api/create-tour' class='hover:border-amber-300 hover:bg-amber-50')
+            span Create a new tour
+            span.text-amber-600 Open
+          a.flex.items-center.justify-between.rounded-xl.border.border-slate-200.p-4.text-sm.font-medium.text-slate-700.transition(href='/admin/api/reviews' class='hover:border-blue-300 hover:bg-blue-50')
+            span Moderate reviews
+            span.text-blue-600 Open
+          a.flex.items-center.justify-between.rounded-xl.border.border-slate-200.p-4.text-sm.font-medium.text-slate-700.transition(href='/admin/api/profile' class='hover:border-emerald-300 hover:bg-emerald-50')
+            span Update your profile
+            span.text-emerald-600 Open
+
+    .grid.grid-cols-1.gap-6(class='lg:grid-cols-2')
+      .rounded-2xl.bg-white.p-6.shadow-sm.ring-1.ring-slate-200
+        .mb-5.flex.items-center.justify-between
+          h2.text-lg.font-semibold.text-slate-900 Recent Reviews
+          a.text-sm.font-medium.text-amber-600.transition(href='/admin/api/reviews' class='hover:text-amber-700')
+            | See all
+        if reviews.length
+          .space-y-4
+            each review in reviews
+              .rounded-xl.border.border-slate-200.p-4.transition(class='hover:border-slate-300')
+                .flex.items-start.justify-between.gap-4
+                  div
+                    p.text-sm.font-semibold.text-slate-900= review.author && review.author.username ? review.author.username : 'Anonymous'
+                    p.text-xs.text-slate-500= review.tour && review.tour.name ? review.tour.name : 'No linked tour'
+                  span.inline-flex.items-center.rounded-full.bg-amber-100.py-1.text-xs.font-semibold.text-amber-700(class='px-2.5')
+                    | #{review.rating || 0}/5
+                p.mt-3.text-sm.leading-6.text-slate-600= review.content || 'No review text provided.'
+                p.mt-3.text-xs.text-slate-400= formatDate(review.createdAt)
+        else
+          .rounded-xl.border.border-dashed.border-slate-300.p-8.text-center.text-sm.text-slate-500
+            | No reviews available yet.
+
+      .rounded-2xl.bg-white.p-6.shadow-sm.ring-1.ring-slate-200
+        h2.text-lg.font-semibold.text-slate-900 Admin Notes
+        .mt-4.space-y-4.text-sm.leading-6.text-slate-600
+          p
+            | If a page in the admin area still fails, it is likely another Pug template using Tailwind responsive classes in dot syntax.
+          p
+            | The safe pattern is to keep standard classes in Pug shorthand and move classes like
+            code.mx-1 md:grid-cols-2
+            | ,
+            code.mx-1 hover:bg-slate-50
+            | , and
+            code.mx-1 focus:ring-2
+            | into a regular
+            code.mx-1 class=''
+            | attribute.

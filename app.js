@@ -1,6 +1,7 @@
 const express = require('express');
 const morgan = require('morgan');
 const path = require('path');
+const cors = require('cors');
 
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
@@ -14,6 +15,8 @@ const userRouter = require('./routes/userRoutes');
 const reviewRouter = require('./routes/reviewRoutes');
 const viewRouter = require('./routes/viewRoutes');
 const bookingRouter = require('./routes/tourBookingRoutes');
+const adminRouter = require('./routes/adminRoutes');
+const { protect, restrictTo } = require('./controllers/authController');
 
 const AppError = require('./utils/appError');
 const errorHandler = require('./controllers/errorController');
@@ -28,6 +31,22 @@ app.set('views', path.join(__dirname, 'views'));
 console.log(process.env.NODE_ENV);
 
 /* GLOBAL MIDDLEWAIRES */
+// Enable CORS for all routes with proper configuration
+app.use(
+  cors({
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? process.env.CORS_ORIGIN
+        : true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// Handle preflight requests
+app.options('*', cors());
+
 // set security HTTP headers
 app.use(helmet());
 /* helmet.contentSecurityPolicy({
@@ -134,6 +153,10 @@ app.use('/api/v1/tours', tourRouter);
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/reviews', reviewRouter);
 app.use('/api/v1/bookings', bookingRouter);
+app.get(['/admin', '/admin/dashboard'], protect, restrictTo('admin'), (req, res) => {
+  res.redirect('/admin/api/dashboard');
+});
+app.use('/admin/api', adminRouter);
 
 // handle undefined route
 app.all('*', (req, res, next) => {

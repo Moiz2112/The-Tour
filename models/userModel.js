@@ -54,31 +54,34 @@ const userSchema = new mongoose.Schema({
   photo: { type: String, default: 'default.jpg' },
 });
 
-// 1st DOC MIDDLEWARE before save doc
-userSchema.pre('save', async function (next) {
-  // if password is modified, run the next middleware
-  if (!this.isModified('password')) return next();
+// 1st DOC MIDDLEWARE: Hash password before saving
+userSchema.pre('save', async function () {
+  // Only run if password is modified
+  if (!this.isModified('password')) {
+    return;
+  }
 
-  // hash the user password before saving into DB
+  // Hash the password
   this.password = await bcrypt.hash(this.password, 12);
-
-  // delete the field
+  // Remove the passwordConfirm field
   this.passwordConfirm = undefined;
-
-  next();
 });
 
-// 2ND DOC MIDDLEWARE before save doc
-userSchema.pre('save', function (next) {
-  if (!this.isModified('password') || this.isNew) return next();
+// 2ND DOC MIDDLEWARE: Set passwordChangedAt before saving
+userSchema.pre('save', function () {
+  // Skip if password is not modified or if this is a new document
+  if (!this.isModified('password') || this.isNew) {
+    return;
+  }
+
+  // Set passwordChangedAt to 1 second ago (to ensure JWTs issued after password change are valid)
   this.passwordChangedAt = Date.now() - 1000;
-  next();
 });
 
 // QUERY MIDDLEWARE before query
-userSchema.pre(/^find/, function (next) {
-  this.find({ active: { $ne: false } });
-  next();
+userSchema.pre(/^find/, function () {
+  // Filter to only show active users
+  this.where('active').ne(false);
 });
 
 // SCHEMA METHOD: compare passwords

@@ -32,6 +32,16 @@ mixin factBox(label, text, icon)
 
 
 block content 
+  // Hero Section
+  section.relative.overflow-hidden.pointer-events-none(class='bg-gradient-to-r from-amber-500 to-amber-600 py-20')
+    .absolute.top-20.left-10.w-72.h-72.bg-white.rounded-full.blur-3xl(class='opacity-10 pointer-events-none')
+    .absolute.bottom-20.right-10.w-72.h-72.bg-white.rounded-full.blur-3xl(class='opacity-10 pointer-events-none')
+
+    .container.mx-auto.relative.z-0.pointer-events-auto
+      .text-center(class='px-4 sm:px-6 lg:px-8')
+        h1.font-bold.text-white.mb-4(class='text-5xl md:text-6xl')= tour.name
+        p.text-amber-50(class='text-lg md:text-xl')= tour.summary
+
   .container.mx-auto  
     section.my-6
       .gap-16.items-center.px-4.mx-auto.max-w-screen-xl(class='lg:grid lg:grid-cols-2 lg:py-16 lg:px-6')
@@ -49,7 +59,7 @@ block content
           a.w-full.bg-gray-700.text-white.rounded-lg.inline-flex.items-center.justify-center.px-4.mt-6(href='#about-tour' class='sm:w-auto hover:bg-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-300 py-2.5')
             img.mr-3.w-5.h-5(src='/img/logo.png')
             .text-left
-              .font-sans.text-base.font-normal Explore The Tour
+              .font-sans.text-base.font-normal Explore TravelEase
 
         .grid.mt-8.ml-4
           img.heading-box__photo.w-full.rounded-md.shadow-md(src=`/img/tours/${tour.imageCover}` alt='tour-cover-image')
@@ -154,7 +164,7 @@ block content
         if user
           button#book-tour.text-white.font-semibold.rounded-lg.text-base.px-5.text-center.inline-flex.items-center.mr-2.mb-2(data-tour-id=`${tour.id}` type='button' class='bg-[#050708] hover:bg-[#050708]/90 focus:ring-4 focus:outline-none focus:ring-[#050708]/50 py-2.5 dark:focus:ring-[#050708]/50 dark:hover:bg-[#050708]/30')
             img.mr-3.w-7.h-7(src='/img/logo.png')    
-            |   Start Booking The Tour    
+            |   Start Booking TravelEase   
         else
           button
             a.w-full.bg-gray-800.text-white.rounded-lg.inline-flex.items-center.justify-center.px-4(href='/login' class='sm:w-auto hover:bg-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-300 py-2.5')

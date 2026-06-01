@@ -1,0 +1,78 @@
+extends adminBase
+
+block content
+  .mb-8.flex.items-center.justify-between.animate-fade-in
+    h2.text-2xl.font-bold.text-gray-900 Manage Reviews
+    .text-sm.text-gray-600
+      span.font-bold.text-gray-900= total
+      span  total reviews
+
+  if total > 0
+    .mb-4.text-sm.text-gray-600
+      | Showing #{(page - 1) * 10 + 1} to #{Math.min(page * 10, total)} of #{total} reviews
+
+  if reviews && reviews.length > 0
+    .space-y-6.animate-fade-in
+      each review in reviews
+        .rounded-lg.border-l-4.border-amber-500.bg-white.p-6.shadow-lg.transition(class='hover:shadow-xl')
+          .mb-4.flex.items-start.justify-between
+            .flex.flex-1.items-start.gap-4
+              img.h-12.w-12.rounded-full(src='/img/users/' + (review.author && review.author.photo ? review.author.photo : 'default.jpg'), alt=review.author && review.author.username ? review.author.username : 'Unknown user')
+              .flex-1
+                .mb-2.flex.items-center.gap-3
+                  h4.font-bold.text-gray-900= review.author && review.author.username ? review.author.username : 'Unknown user'
+                  each i in [1, 2, 3, 4, 5]
+                    svg.w-4.h-4(class=review.rating >= i ? 'text-yellow-400' : 'text-gray-300', fill='currentColor', viewBox='0 0 20 20')
+                      path(d='M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z')
+                p.text-sm.font-medium.text-gray-600 Tour: #{review.tour && review.tour.name ? review.tour.name : 'Tour unavailable'}
+
+            button.delete-review.rounded-lg.bg-red-500.px-3.py-2.text-sm.font-bold.text-white.transition.transform(data-id=review._id, data-author=review.author && review.author.username ? review.author.username : 'Unknown user', class='hover:bg-red-600 hover:scale-105')
+              | Delete
+
+          .mb-3.rounded-lg.bg-gray-50.p-4
+            p.text-gray-700= review.content
+
+          .flex.items-center.justify-between.text-xs.text-gray-500
+            .flex.items-center.gap-4
+              span by #{review.author && review.author.email ? review.author.email : 'N/A'}
+              span Posted: #{new Date(review.createdAt).toLocaleDateString()} at #{new Date(review.createdAt).toLocaleTimeString()}
+            span.rounded.bg-amber-100.px-2.py-1.font-bold.text-amber-800 Rating: #{review.rating}/5
+  else
+    .rounded-lg.bg-white.py-12.text-center.shadow
+      p.text-lg.text-gray-600 No reviews found
+
+  if pages > 1
+    .mt-8.flex.justify-center.gap-2.animate-fade-in
+      - for (var i = 1; i <= pages; i++)
+        if i === page
+          button.rounded.bg-amber-500.px-3.py-2.font-bold.text-white= i
+        else
+          a.rounded.border.border-gray-300.px-3.py-2.transition(href='?page=' + i class='hover:bg-gray-100')= i
+
+  script.
+    document.querySelectorAll('.delete-review').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const reviewId = this.dataset.id;
+        const authorName = this.dataset.author;
+        
+        if (!confirm(`Are you sure you want to delete the review by "${authorName}"? This action cannot be undone.`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/admin/api/reviews/${reviewId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          if (response.ok) {
+            showAlert('Review deleted successfully', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+          } else {
+            showAlert('Error deleting review', 'error');
+          }
+        } catch (error) {
+          showAlert('Error: ' + error.message, 'error');
+        }
+      });
+    });

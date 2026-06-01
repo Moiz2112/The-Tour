@@ -1,0 +1,108 @@
+extends adminBase
+
+block content
+  .mb-8.flex.items-center.justify-between.animate-fade-in
+    .flex.flex-1.items-center.gap-4
+      input#searchInput.rounded-lg.border.border-gray-300.px-4.py-2(type='text', placeholder='Search tours...', class='focus:outline-none focus:ring-2 focus:ring-amber-500')
+      select#sortSelect.rounded-lg.border.border-gray-300.px-4.py-2(class='focus:outline-none focus:ring-2 focus:ring-amber-500')
+        option(value='-createdAt') Newest First
+        option(value='name') Name (A-Z)
+        option(value='-ratingsAverage') Highest Rated
+    a.rounded-lg.bg-gradient-to-r.from-amber-500.to-amber-600.px-6.py-2.font-medium.text-white.transition.transform(href='/admin/api/tours/create' class='hover:shadow-lg hover:scale-105')
+      | Create Tour
+
+  if total > 0
+    .mb-4.text-sm.text-gray-600
+      | Showing #{(page - 1) * 10 + 1} to #{Math.min(page * 10, total)} of #{total} tours
+
+  if tours && tours.length > 0
+    .overflow-hidden.rounded-lg.bg-white.shadow-lg.animate-fade-in
+      .overflow-x-auto
+        table.w-full
+          thead
+            tr.bg-gradient-to-r.from-gray-900.to-gray-800.text-white
+              th.px-6.py-4.text-left.font-bold Tour Name
+              th.px-6.py-4.text-left.font-bold Duration
+              th.px-6.py-4.text-left.font-bold Price
+              th.px-6.py-4.text-left.font-bold Rating
+              th.px-6.py-4.text-left.font-bold Difficulty
+              th.px-6.py-4.text-center.font-bold Actions
+          tbody
+            each tour in tours
+              tr.border-b.border-gray-200.transition.group(class='hover:bg-gray-50')
+                td.px-6.py-4
+                  .flex.items-center.gap-3
+                    img.h-10.w-10.rounded(src='/img/tours/' + tour.imageCover, alt=tour.name)
+                    .flex.flex-col
+                      p.font-semibold.text-gray-900.transition(class='group-hover:text-amber-600')= tour.name
+                      p.text-xs.text-gray-500 #{tour.maxGroupSize} people max
+                td.px-6.py-4
+                  span.rounded-full.bg-blue-100.px-3.py-1.text-sm.font-medium.text-blue-800 #{tour.duration} days
+                td.px-6.py-4
+                  span.font-bold.text-green-600= '$' + tour.price
+                td.px-6.py-4
+                  .flex.items-center.gap-1
+                    each i in [1, 2, 3, 4, 5]
+                      svg.w-4.h-4(class=tour.ratingsAverage >= i ? 'text-yellow-400' : 'text-gray-300', fill='currentColor', viewBox='0 0 20 20')
+                        path(d='M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z')
+                    span.text-xs.text-gray-600= tour.ratingsAverage
+                td.px-6.py-4
+                  - var diffColor = tour.difficulty === 'easy' ? 'bg-green-100 text-green-800' : (tour.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800');
+                  span.capitalize(class=diffColor + ' px-3 py-1 rounded-full text-sm font-medium')= tour.difficulty
+                td.px-6.py-4
+                  .flex.justify-center.gap-2
+                    a.rounded-md.bg-blue-500.px-3.py-1.text-sm.font-medium.text-white.transition.transform(href='/admin/api/tours/' + tour._id + '/edit' class='hover:bg-blue-600 hover:scale-105')
+                      | Edit
+                    button.delete-tour.rounded-md.bg-red-500.px-3.py-1.text-sm.font-medium.text-white.transition.transform(data-id=tour._id, data-name=tour.name, class='hover:bg-red-600 hover:scale-105')
+                      | Delete
+  else
+    .rounded-lg.bg-white.py-12.text-center.shadow
+      p.text-lg.text-gray-600 No tours found
+
+  if pages > 1
+    .mt-8.flex.justify-center.gap-2.animate-fade-in
+      - for (var i = 1; i <= pages; i++)
+        if i === page
+          button.rounded.bg-amber-500.px-3.py-2.font-bold.text-white= i
+        else
+          a.rounded.border.border-gray-300.px-3.py-2.transition(href='?page=' + i class='hover:bg-gray-100')= i
+
+  script.
+    document.querySelectorAll('.delete-tour').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const tourId = this.dataset.id;
+        const tourName = this.dataset.name;
+        
+        if (!confirm(`Are you sure you want to delete "${tourName}"? This action cannot be undone.`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/admin/api/tours/${tourId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          if (response.ok) {
+            showAlert('Tour deleted successfully', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+          } else {
+            showAlert('Error deleting tour', 'error');
+          }
+        } catch (error) {
+          showAlert('Error: ' + error.message, 'error');
+        }
+      });
+    });
+
+    let searchTimeout;
+    document.getElementById('searchInput')?.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        window.location.href = `?search=${this.value}&page=1`;
+      }, 500);
+    });
+
+    document.getElementById('sortSelect')?.addEventListener('change', function() {
+      window.location.href = `?sort=${this.value}&page=1`;
+    });

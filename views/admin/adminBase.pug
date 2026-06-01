@@ -1,0 +1,69 @@
+doctype html
+html
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    link(rel='stylesheet', href='/styles/style.css')
+    link(rel='icon', type='image/x-icon', href='/img/favicon.ico')
+    script(src='https://unpkg.com/axios/dist/axios.min.js')
+    link(href='https://fonts.googleapis.com/css?family=Lato:300,300i,700', rel='stylesheet')
+    link(rel='stylesheet', href='https://unpkg.com/flowbite@1.5.4/dist/flowbite.min.css')
+    script(src='https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js')
+    title TheTour Admin - #{title}
+
+  body.bg-gray-50
+    - var adminPages = [{ icon: 'DB', label: 'Dashboard', href: '/admin/api/dashboard' }, { icon: 'TR', label: 'Tours', href: '/admin/api/tours' }, { icon: 'US', label: 'Users', href: '/admin/api/users' }, { icon: 'BK', label: 'Bookings', href: '/admin/api/bookings' }, { icon: 'RV', label: 'Reviews', href: '/admin/api/reviews' }, { icon: 'PR', label: 'Profile', href: '/admin/api/profile' }];
+    - var todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    .flex.h-screen.bg-gray-100
+      aside.w-64.overflow-y-auto.bg-gradient-to-b.from-gray-900.to-gray-800.text-white.shadow-2xl
+        .border-b.border-gray-700.p-6
+          .flex.items-center.gap-3
+            .flex.h-10.w-10.items-center.justify-center.rounded-lg.bg-gradient-to-br.from-amber-400.to-amber-600
+              span.text-xl.font-bold A
+            .flex.flex-col
+              span.text-lg.font-bold Admin Panel
+              span.text-xs.text-gray-400 TheTour
+
+        nav.space-y-2.p-6
+          each page in adminPages
+            a.block.rounded-lg.px-4.py-3.font-medium.transition-all.duration-300(
+              href=page.href
+              class=title && title.indexOf(page.label) !== -1 ? 'bg-amber-500 text-white shadow-lg' : 'text-gray-200 hover:bg-gray-700'
+            )
+              span #{page.icon} #{page.label}
+
+        .mt-auto.border-t.border-gray-700.p-6
+          .mb-4.flex.items-center.gap-3
+            img.w-10.h-10.rounded-full(src='/img/users/' + user.photo, alt='Profile')
+            .flex.flex-col
+              span.text-sm.font-medium= user.username
+              span.text-xs.text-gray-400= user.email
+          button#logout-btn.w-full.rounded-lg.bg-red-600.px-4.py-2.font-medium.text-white.transition-all.duration-300(class='hover:bg-red-700')
+            | Logout
+
+      main.flex-1.overflow-auto
+        .sticky.top-0.z-30.border-b.border-gray-200.bg-white.p-6.shadow-sm
+          .flex.items-center.justify-between
+            h1.text-3xl.font-bold.text-gray-900= title
+            .text-right
+              p.text-sm.text-gray-600= todayLabel
+              p.text-xs.text-gray-500= user.role.toUpperCase()
+
+        .p-8
+          block content
+
+    script(src='https://unpkg.com/flowbite@1.5.4/dist/flowbite.js')
+    script(src='/js/adminLogout.js')
+    script.
+      window.showAlert = function(message, type) {
+        var alertType = type || 'error';
+        var alertDiv = document.createElement('div');
+        var bgColor = alertType === 'success' ? 'bg-green-500' : 'bg-red-500';
+        alertDiv.className = 'fixed top-4 right-4 ' + bgColor + ' text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in z-50';
+        alertDiv.textContent = message;
+        document.body.appendChild(alertDiv);
+        setTimeout(function() {
+          alertDiv.remove();
+        }, 4000);
+      };

@@ -39,15 +39,14 @@ const reviewSchema = new mongoose.Schema(
 reviewSchema.index({ tour: 1, author: 1 }, { unique: true });
 
 // QUERY MIDDLEWARE: populate author field
-reviewSchema.pre(/^find/, function (next) {
+reviewSchema.pre(/^find/, function () {
   this.populate({
     path: 'tour',
-    select: 'name -guides',
+    select: 'name',
   }).populate({
     path: 'author',
-    select: 'username photo',
+    select: 'username photo email',
   });
-  next();
 });
 
 /* calculate avg ratings of tour when creating/updating/deleting a review */
@@ -94,15 +93,16 @@ reviewSchema.post('save', function () {
 });
 
 // QUERY MIDDLEWARE: extract the review doc when updating/deleting review
-reviewSchema.pre(/^findOneAnd/, async function (next) {
+reviewSchema.pre(/^findOneAnd/, async function () {
   // store the doc in static variable
-  this.reviewDoc = await this.findOne();
-  next();
+  this.reviewDoc = await this.model.findOne(this.getQuery());
 });
 
 // QUERY MIDDLEWARE: get the tourId from static variable and recalculate the avg. rating after updating/deleting the review doc
 reviewSchema.post(/^findOneAnd/, async function () {
-  await this.reviewDoc.constructor.calRatingsAvg(this.reviewDoc.tour);
+  if (this.reviewDoc) {
+    await this.reviewDoc.constructor.calRatingsAvg(this.reviewDoc.tour);
+  }
 });
 
 const Review = mongoose.model('Review', reviewSchema);

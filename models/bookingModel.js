@@ -28,7 +28,7 @@ const bookingSchema = new mongoose.Schema({
 });
 
 // QUERY MIDDLEWARE: populate tour field and user field
-bookingSchema.pre(/^find/, function (next) {
+bookingSchema.pre(/^find/, function () {
   this.populate({
     path: 'user',
     select: 'username',
@@ -36,7 +36,6 @@ bookingSchema.pre(/^find/, function (next) {
     path: 'tour',
     select: 'name startLocation startDates',
   });
-  next();
 });
 
 const Booking = mongoose.model('Booking', bookingSchema);

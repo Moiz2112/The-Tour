@@ -5,21 +5,12 @@ const dotenv = require('dotenv');
 dotenv.config({ path: './config.env' });
 
 // set DB connection
-const DB = process.env.DATABASE.replace(
-  '<PASSWORD>',
-  process.env.DATABASE_PASSWORD
-);
+const DB = process.env.DATABASE;
 
 // connect DB via mongoose
-mongoose
-  .connect(DB, {
-    useNewUrlParser: true,
-    useCreateIndex: true,
-    useFindAndModify: false,
-  })
-  .then(() => {
-    console.log('DB connection successful');
-  });
+mongoose.connect(DB).then(() => {
+  console.log('DB connection successful!');
+});
 //.catch((err) => console.log('Error: Fail to connect remote MongoDB server.'));
 
 const app = require('./app');

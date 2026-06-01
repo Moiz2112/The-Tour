@@ -1,0 +1,150 @@
+extends base
+
+block content
+  main
+    // Hero Section
+    section.bg-gradient-to-r.from-amber-500.to-amber-600.py-32.animate-fade-in(class='relative overflow-hidden pointer-events-none')
+      .absolute.inset-0.opacity-10
+        .absolute.top-20.left-10.w-72.h-72.bg-white.rounded-full.blur-3xl
+        .absolute.bottom-20.right-10.w-72.h-72.bg-white.rounded-full.blur-3xl
+      
+      .container.mx-auto.px-4.text-center(class='relative z-0 pointer-events-auto')
+        h1.font-black.text-white.mb-4(class='text-5xl md:text-6xl leading-tight') Get In Touch
+        p.text-xl.text-amber-50.max-w-3xl.mx-auto(class='animate-fade-in' style="animation-delay: 0.2s")
+          | We&apos;d love to hear from you. Contact us through our multiple channels
+
+  // Quick Contact Cards Section
+  section.py-20.bg-white(class='-mt-12 relative z-20')
+    .container.mx-auto.px-4
+      .gap-8(class='grid grid-cols-1 md:grid-cols-3')
+        // Email Card
+        .bg-white.rounded-2xl.p-8.shadow-2xl(class='transform transition duration-300 hover:shadow-3xl hover:-translate-y-2' style="animation: slideUp 0.6s ease-out forwards; opacity: 0;" data-animation="slide-up-1")
+          .flex.items-center.justify-center.w-16.h-16.bg-gradient-to-br.from-amber-400.to-amber-600.rounded-2xl.mb-6.mx-auto
+            svg.w-8.h-8.text-white(fill='none' stroke='currentColor' viewBox='0 0 24 24')
+              path(stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z')
+          h3.text-2xl.font-bold.text-gray-900.mb-3.text-center Email
+          p.text-gray-600.text-center.mb-6 Send us a message anytime
+          a.block.bg-amber-500.text-white.px-6.py-3.rounded-xl.font-semibold.text-center(href='mailto:murrehman212@gmail.com' class='transition duration-300 hover:bg-amber-600 hover:scale-105')
+            | murrehman212@gmail.com
+
+        // Phone Card
+        .bg-white.rounded-2xl.p-8.shadow-2xl(class='transform transition duration-300 hover:shadow-3xl hover:-translate-y-2' style="animation: slideUp 0.6s ease-out 0.1s forwards; opacity: 0;" data-animation="slide-up-2")
+          .flex.items-center.justify-center.w-16.h-16.bg-gradient-to-br.from-green-400.to-green-600.rounded-2xl.mb-6.mx-auto
+            svg.w-8.h-8.text-white(fill='none' stroke='currentColor' viewBox='0 0 24 24')
+              path(stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z')
+          h3.text-2xl.font-bold.text-gray-900.mb-3.text-center Phone
+          p.text-gray-600.text-center.mb-6 Call us during business hours
+          a.block.bg-green-500.text-white.px-6.py-3.rounded-xl.font-semibold.text-center(href='tel:+923143696549' class='transition duration-300 hover:bg-green-600 hover:scale-105')
+            | +92 314 369 6549
+
+        // Location Card
+        .bg-white.rounded-2xl.p-8.shadow-2xl(class='transform transition duration-300 hover:shadow-3xl hover:-translate-y-2' style="animation: slideUp 0.6s ease-out 0.2s forwards; opacity: 0;" data-animation="slide-up-3")
+          .flex.items-center.justify-center.w-16.h-16.bg-gradient-to-br.from-blue-400.to-blue-600.rounded-2xl.mb-6.mx-auto
+            svg.w-8.h-8.text-white(fill='none' stroke='currentColor' viewBox='0 0 24 24')
+              path(stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z')
+              path(stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15 11a3 3 0 11-6 0 3 3 0 016 0z')
+          h3.text-2xl.font-bold.text-gray-900.mb-3.text-center Office Address
+          p.text-gray-600.text-center.mb-6 123 Main Street, Your City, Country
+          a.block.bg-blue-500.text-white.px-6.py-3.rounded-xl.font-semibold.text-center(href='#' class='transition duration-300 hover:bg-blue-600 hover:scale-105')
+            | Get Directions
+
+  // Contact Form Section
+  section.py-20.bg-gray-50
+    .container.mx-auto.px-4
+      .max-w-3xl.mx-auto(class='animate-slide-up' style="animation-delay: 0.3s")
+        .bg-white.rounded-2xl.p-12.shadow-2xl
+          h2.text-4xl.font-bold.text-gray-900.mb-8.text-center Send us a Message
+          p.text-gray-600.text-center.mb-12 Have questions about our tours? Want to book an adventure? We're here to help!
+          
+          .bg-gradient-to-r.from-blue-50.to-blue-100.border-l-4.border-blue-500.p-6.rounded-lg.mb-8
+            p.text-blue-900.flex.items-start
+              svg.w-6.h-6.text-blue-600.mr-3.flex-shrink-0.mt-1(fill='currentColor' viewBox='0 0 20 20')
+                path(fill-rule='evenodd' d='M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zm-11-1a1 1 0 11-2 0 1 1 0 012 0zM7 7a1 1 0 100-2 1 1 0 000 2zm4 0a1 1 0 100-2 1 1 0 000 2zm2-1a1 1 0 11-2 0 1 1 0 012 0z' clip-rule='evenodd')
+              div
+                strong Contact us directly for fastest response
+                p Our team will respond within 24 hours
+
+  // Branches/Locations Section
+  section.py-20.bg-white
+    .container.mx-auto.px-4
+      h2.text-4xl.font-bold.text-gray-900.mb-4.text-center Our Offices
+      p.text-gray-600.text-center.max-w-2xl.mx-auto.mb-16
+        | Visit any of our offices across major cities. Our dedicated teams are ready to assist you with your travel needs.
+
+      .gap-8(class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3')
+        // Karachi Office
+        .bg-gradient-to-br.from-gray-50.to-gray-100.rounded-2xl.p-8(class='border-l-4 border-amber-500 transform transition duration-300 hover:shadow-2xl hover:-translate-y-1' style="animation: slideUp 0.6s ease-out 0.4s forwards; opacity: 0;")
+          .flex.items-center.justify-between.mb-4
+            h3.text-xl.font-bold.text-gray-900 Main Office
+            span.text-white.px-3.py-1.rounded-full.text-sm.font-semibold(class='bg-amber-500') Karachi
+          
+          .space-y-4
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-amber-500')
+                path(d='M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773c.235.588.456 1.242.899 2.117.469.943 1.066 1.799 1.944 2.15.473.236.988.235 1.637.236v.001h.001a2 2 0 001.994-2.25 8.887 8.887 0 00-1.905-5.12 1 1 0 01.12-1.397L12.93 3.93a1 1 0 011.167.175 10 10 0 01.89 11.233 1 1 0 01-1.357.27l-1.772-1.772a1 1 0 00-1.114-.165l-2.476 1.235a1 1 0 00-.42 1.331l.84 2.52a1 1 0 01-.99 1.465H5a1 1 0 01-1-1V4a1 1 0 001-1h2z')
+              a.font-semibold(href='tel:03000659796' class='text-amber-600 hover:text-amber-700') 0300-065-9796
+            
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-amber-500')
+                path(d='M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z')
+                path(d='M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z')
+              a.font-semibold(href='mailto:info@thetour.com' class='text-amber-600 hover:text-amber-700') info@thetour.com
+
+        // Lahore Office
+        .bg-gradient-to-br.from-gray-50.to-gray-100.rounded-2xl.p-8(class='border-l-4 border-green-500 transform transition duration-300 hover:shadow-2xl hover:-translate-y-1' style="animation: slideUp 0.6s ease-out 0.5s forwards; opacity: 0;")
+          .flex.items-center.justify-between.mb-4
+            h3.text-xl.font-bold.text-gray-900 Northern Branch
+            span.text-white.px-3.py-1.rounded-full.text-sm.font-semibold(class='bg-green-500') Lahore
+          
+          .space-y-4
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-green-500')
+                path(d='M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773c.235.588.456 1.242.899 2.117.469.943 1.066 1.799 1.944 2.15.473.236.988.235 1.637.236v.001h.001a2 2 0 001.994-2.25 8.887 8.887 0 00-1.905-5.12 1 1 0 01.12-1.397L12.93 3.93a1 1 0 011.167.175 10 10 0 01.89 11.233 1 1 0 01-1.357.27l-1.772-1.772a1 1 0 00-1.114-.165l-2.476 1.235a1 1 0 00-.42 1.331l.84 2.52a1 1 0 01-.99 1.465H5a1 1 0 01-1-1V4a1 1 0 001-1h2z')
+              a.font-semibold(href='tel:03008662345' class='text-green-600 hover:text-green-700') 0300-866-2345
+            
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-green-500')
+                path(d='M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z')
+                path(d='M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z')
+              a.font-semibold(href='mailto:lahore@thetour.com' class='text-green-600 hover:text-green-700') lahore@thetour.com
+
+        // Islamabad Office
+        .bg-gradient-to-br.from-gray-50.to-gray-100.rounded-2xl.p-8(class='border-l-4 border-blue-500 transform transition duration-300 hover:shadow-2xl hover:-translate-y-1' style="animation: slideUp 0.6s ease-out 0.6s forwards; opacity: 0;")
+          .flex.items-center.justify-between.mb-4
+            h3.text-xl.font-bold.text-gray-900 Capital Office
+            span.text-white.px-3.py-1.rounded-full.text-sm.font-semibold(class='bg-blue-500') Islamabad
+          
+          .space-y-4
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-blue-500')
+                path(d='M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773c.235.588.456 1.242.899 2.117.469.943 1.066 1.799 1.944 2.15.473.236.988.235 1.637.236v.001h.001a2 2 0 001.994-2.25 8.887 8.887 0 00-1.905-5.12 1 1 0 01.12-1.397L12.93 3.93a1 1 0 011.167.175 10 10 0 01.89 11.233 1 1 0 01-1.357.27l-1.772-1.772a1 1 0 00-1.114-.165l-2.476 1.235a1 1 0 00-.42 1.331l.84 2.52a1 1 0 01-.99 1.465H5a1 1 0 01-1-1V4a1 1 0 001-1h2z')
+              a.font-semibold(href='tel:03268314856' class='text-blue-600 hover:text-blue-700') 0326-831-4856
+            
+            .flex.items-center(class='text-gray-700')
+              svg.w-5.h-5.mr-3(fill='currentColor' viewBox='0 0 20 20' class='text-blue-500')
+                path(d='M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z')
+                path(d='M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z')
+              a.font-semibold(href='mailto:islamabad@thetour.com' class='text-blue-600 hover:text-blue-700') islamabad@thetour.com
+
+  // Social Media Section
+  section.py-20.bg-gradient-to-r.from-amber-500.to-amber-600
+    .container.mx-auto.px-4.text-center
+      h2.text-4xl.font-bold.text-white.mb-8 Follow Us On Social Media
+      p.text-amber-50.text-lg.mb-12 Stay updated with our latest tours and travel tips
+      
+      .flex.justify-center.gap-6(class='flex-wrap')
+        a.bg-white.text-amber-600.p-4.rounded-full(href='https://facebook.com' target='_blank' class='transition duration-300 hover:bg-blue-600 hover:text-white hover:scale-110')
+          svg.w-8.h-8(fill='currentColor' viewBox='0 0 24 24')
+            path(d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z')
+        
+        a.bg-white.text-pink-600.p-4.rounded-full(href='https://instagram.com' target='_blank' class='transition duration-300 hover:bg-pink-600 hover:text-white hover:scale-110')
+          svg.w-8.h-8(fill='currentColor' viewBox='0 0 24 24')
+            path(d='M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2zm0 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm4.5-1a1.5 1.5 0 110 3 1.5 1.5 0 010-3z')
+        
+        a.bg-white.text-blue-400.p-4.rounded-full(href='https://twitter.com' target='_blank' class='transition duration-300 hover:bg-blue-400 hover:text-white hover:scale-110')
+          svg.w-8.h-8(fill='currentColor' viewBox='0 0 24 24')
+            path(d='M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z')
+        
+        a.bg-white.text-red-600.p-4.rounded-full(href='https://youtube.com' target='_blank' class='transition duration-300 hover:bg-red-600 hover:text-white hover:scale-110')
+          svg.w-8.h-8(fill='currentColor' viewBox='0 0 24 24')
+            path(d='M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z')

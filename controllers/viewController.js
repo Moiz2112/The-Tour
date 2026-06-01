@@ -16,10 +16,10 @@ exports.getHomePage = catchAsync(async (req, res) => {
 });
 
 exports.getTourPage = catchAsync(async (req, res, next) => {
-  const { slugifiedName } = req.params;
+  const { slug } = req.params;
 
   // query the tour and populate the reviews
-  const tour = await Tour.findOne({ slugifiedName: slugifiedName }).populate({
+  const tour = await Tour.findOne({ slug: slug }).populate({
     path: 'reviews',
     fields: 'content rating author',
   });
@@ -126,5 +126,25 @@ exports.getMyReviews = catchAsync(async (req, res, next) => {
 exports.getTestPage = (req, res) => {
   res.status(200).render('test', {
     title: `- Test`,
+  });
+};
+
+exports.getToursPage = catchAsync(async (req, res) => {
+  const tours = await Tour.find();
+
+  res.status(200).render('tours', {
+    title: '- All Tours',
+    tours: tours,
+  });
+});
+
+exports.getAboutPage = (req, res) => {
+  res.status(200).render('about', {
+    title: '- About Us',
+  });
+};
+exports.getContactPage = (req, res) => {
+  res.status(200).render('contact', {
+    title: `- Contact Us`,
   });
 };

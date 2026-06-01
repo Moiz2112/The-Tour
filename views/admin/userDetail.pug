@@ -1,0 +1,145 @@
+extends adminBase
+
+block content
+  .mx-auto.max-w-5xl.space-y-8.animate-fade-in
+    a.inline-flex.items-center.gap-2.text-amber-600.transition(href='/admin/api/users' class='hover:text-amber-700')
+      | Back to Users
+
+    .grid.grid-cols-1.gap-6(class='lg:grid-cols-3')
+      .rounded-lg.border-t-4.border-amber-500.bg-white.p-6.shadow-lg(class='lg:col-span-1')
+        .flex.flex-col.items-center.text-center
+          img.mb-4.h-24.w-24.rounded-full.border-4.border-amber-100(src='/img/users/' + (managedUser.photo || 'default.jpg'), alt=managedUser.username)
+          h2.text-2xl.font-bold.text-gray-900= managedUser.username
+          p.text-gray-600= managedUser.email
+          span.mt-3.inline-block.rounded-full.bg-amber-100.px-3.py-1.text-sm.font-bold.text-amber-800.capitalize= managedUser.role
+
+        .mt-6.space-y-3.text-sm.text-gray-700
+          .flex.justify-between
+            span.font-medium Account ID
+            span.font-mono= managedUser._id.toString().slice(-8)
+          .flex.justify-between
+            span.font-medium Joined
+            span= managedUser.createdAt ? new Date(managedUser.createdAt).toLocaleDateString() : 'N/A'
+          .flex.justify-between
+            span.font-medium Updated
+            span= managedUser.updatedAt ? new Date(managedUser.updatedAt).toLocaleDateString() : 'N/A'
+
+      .space-y-6(class='lg:col-span-2')
+        .grid.grid-cols-1.gap-6(class='md:grid-cols-2')
+          .rounded-lg.bg-gradient-to-br.from-blue-500.to-blue-600.p-6.text-white.shadow-lg
+            p.text-sm.opacity-90 Recent Bookings
+            p.mt-2.text-3xl.font-bold= bookings.length
+          .rounded-lg.bg-gradient-to-br.from-purple-500.to-purple-600.p-6.text-white.shadow-lg
+            p.text-sm.opacity-90 Recent Reviews
+            p.mt-2.text-3xl.font-bold= reviews.length
+
+        .rounded-lg.bg-white.p-6.shadow-lg
+          h3.mb-4.text-xl.font-bold.text-gray-900 Edit User Information
+          form#editUserForm.space-y-4
+            .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
+              .form-group
+                label.mb-2.block.text-sm.font-bold.text-gray-700 Username
+                input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='text', name='username', value=managedUser.username, required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+              .form-group
+                label.mb-2.block.text-sm.font-bold.text-gray-700 Email
+                input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='email', name='email', value=managedUser.email, required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+            .grid.grid-cols-1.gap-4(class='md:grid-cols-2')
+              .form-group
+                label.mb-2.block.text-sm.font-bold.text-gray-700 Role
+                select.w-full.rounded-lg.border.border-gray-300.px-4.py-3(name='role', class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+                  option(value='user', selected=managedUser.role === 'user') User
+                  option(value='guide', selected=managedUser.role === 'guide') Guide
+                  option(value='lead-guide', selected=managedUser.role === 'lead-guide') Lead Guide
+                  option(value='admin', selected=managedUser.role === 'admin') Admin
+              .form-group
+                label.mb-2.block.text-sm.font-bold.text-gray-700 Photo Filename
+                input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='text', name='photo', value=managedUser.photo || 'default.jpg', class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+            .flex.gap-3.pt-2
+              button.rounded-lg.bg-blue-500.px-4.py-2.text-sm.font-bold.text-white.transition(type='submit', class='hover:bg-blue-600')
+                | Save User
+              a.rounded-lg.bg-gray-200.px-4.py-2.text-sm.font-bold.text-gray-800.transition(href='/admin/api/users' class='hover:bg-gray-300')
+                | Back
+
+        .rounded-lg.bg-white.p-6.shadow-lg
+          h3.mb-4.text-xl.font-bold.text-gray-900 Latest Bookings
+          if bookings.length
+            .space-y-3
+              each booking in bookings
+                .flex.items-center.justify-between.rounded-lg.bg-gray-50.p-4
+                  .flex-1
+                    p.font-semibold.text-gray-900= booking.tour && booking.tour.name ? booking.tour.name : 'Tour unavailable'
+                    p.text-sm.text-gray-500= new Date(booking.createdAt).toLocaleString()
+                  p.font-bold.text-green-600= '$' + booking.price
+                  .ml-3
+                    button.delete-booking.inline-block.rounded-md.bg-red-500.px-3.py-1.text-xs.font-medium.text-white(type='button', data-id=booking._id, class='hover:bg-red-600') Cancel
+          else
+            p.text-gray-600 No bookings found for this user.
+
+        .rounded-lg.bg-white.p-6.shadow-lg
+          h3.mb-4.text-xl.font-bold.text-gray-900 Latest Reviews
+          if reviews.length
+            .space-y-3
+              each review in reviews
+                .rounded-lg.bg-gray-50.p-4
+                  .mb-2.flex.items-center.justify-between.gap-4
+                    p.font-semibold.text-gray-900= review.tour && review.tour.name ? review.tour.name : 'Tour unavailable'
+                    span.text-sm.font-bold.text-amber-600= review.rating + '/5'
+                  p.text-gray-700= review.content
+                  p.mt-2.text-xs.text-gray-500= new Date(review.createdAt).toLocaleString()
+          else
+            p.text-gray-600 No reviews found for this user.
+
+  script.
+    document.getElementById('editUserForm')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const payload = Object.fromEntries(formData);
+      const userId = window.location.pathname.split('/').pop();
+
+      try {
+        const response = await fetch(`/admin/api/users/${userId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert('User updated successfully', 'success');
+          setTimeout(() => window.location.reload(), 900);
+        } else {
+          showAlert(data.message || 'Failed to update user', 'error');
+        }
+      } catch (error) {
+        showAlert('Error: ' + error.message, 'error');
+      }
+    });
+
+    // allow admin to cancel a user's booking from the user detail page
+    document.querySelectorAll('.delete-booking').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const bookingId = this.dataset.id;
+
+        if (!confirm('Cancel this booking? This will remove the booking permanently.')) return;
+
+        try {
+          const response = await fetch(`/admin/api/bookings/${bookingId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          if (response.ok) {
+            showAlert('Booking cancelled', 'success');
+            setTimeout(() => window.location.reload(), 800);
+          } else {
+            showAlert('Error cancelling booking', 'error');
+          }
+        } catch (err) {
+          showAlert('Error: ' + err.message, 'error');
+        }
+      });
+    });

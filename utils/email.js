@@ -8,7 +8,7 @@ module.exports = class Email {
     this.to = user.email;
     this.firstName = user.username.split(' ')[0];
     this.url = url;
-    this.from = `The Tour <${process.env.EMAIL_FROM}>`;
+    this.from = `TravelEase <${process.env.EMAIL_FROM}>`;
   }
 
   initalizeTransporter() {

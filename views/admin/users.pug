@@ -1,0 +1,89 @@
+extends adminBase
+
+block content
+  .mb-8.flex.items-center.justify-between.animate-fade-in
+    .flex.flex-1.items-center.gap-4
+      input#searchInput.rounded-lg.border.border-gray-300.px-4.py-2(type='text', value=search || '', placeholder='Search users by name or email...', class='focus:outline-none focus:ring-2 focus:ring-amber-500')
+    .text-sm.text-gray-600
+      span.font-bold.text-gray-900= total
+      span  total users
+
+  if total > 0
+    .mb-4.text-sm.text-gray-600
+      | Showing #{(page - 1) * 10 + 1} to #{Math.min(page * 10, total)} of #{total} users
+
+  if users && users.length > 0
+    .grid.grid-cols-1.gap-6.animate-fade-in(class='md:grid-cols-2 lg:grid-cols-3')
+      each user in users
+        .group.overflow-hidden.rounded-lg.bg-white.shadow-lg.transition.transform.duration-300(class='hover:shadow-xl hover:scale-105')
+          .bg-gradient-to-r.from-amber-500.to-amber-600.p-6.text-white
+          .p-6
+            .mb-4.flex.items-center.gap-4
+              img.h-16.w-16.rounded-full.border-4.border-gray-100(src='/img/users/' + (user.photo || 'default.jpg'), alt=user.username)
+              .flex-1
+                h3.text-xl.font-bold.text-gray-900.transition(class='group-hover:text-amber-600')= user.username
+                p.text-sm.text-gray-600= user.email
+
+            .mb-4.space-y-2.rounded-lg.bg-gray-50.p-4.text-sm.text-gray-700
+              .flex.justify-between
+                span.font-medium Role:
+                span.capitalize.font-bold.text-amber-600= user.role
+              .flex.justify-between
+                span.font-medium Status:
+                span.rounded.bg-green-100.px-2.py-1.text-xs.font-bold.text-green-800 Active
+              .flex.justify-between
+                span.font-medium Joined:
+                span= user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'
+
+            .flex.gap-2
+              a.flex-1.rounded-lg.bg-blue-500.px-4.py-2.text-center.text-sm.font-bold.text-white.transition(href='/admin/api/users/' + user._id class='hover:bg-blue-600')
+                | Edit
+              button.delete-user.flex-1.rounded-lg.bg-red-500.px-4.py-2.text-sm.font-bold.text-white.transition(data-id=user._id, data-name=user.username, class='hover:bg-red-600')
+                | Delete
+  else
+    .rounded-lg.bg-white.py-12.text-center.shadow
+      p.text-lg.text-gray-600 No users found
+
+  if pages > 1
+    .mt-8.flex.justify-center.gap-2.animate-fade-in
+      - for (var i = 1; i <= pages; i++)
+        if i === page
+          button.rounded.bg-amber-500.px-3.py-2.font-bold.text-white= i
+        else
+          a.rounded.border.border-gray-300.px-3.py-2.transition(href='?page=' + i class='hover:bg-gray-100')= i
+
+  script.
+    document.querySelectorAll('.delete-user').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const userId = this.dataset.id;
+        const userName = this.dataset.name;
+        
+        if (!confirm(`Are you sure you want to delete user "${userName}"? This will also delete all their bookings and reviews. This action cannot be undone.`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/admin/api/users/${userId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          if (response.ok) {
+            showAlert('User deleted successfully', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+          } else {
+            showAlert('Error deleting user', 'error');
+          }
+        } catch (error) {
+          showAlert('Error: ' + error.message, 'error');
+        }
+      });
+    });
+
+    let searchTimeout;
+    document.getElementById('searchInput')?.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        window.location.href = `?search=${this.value}&page=1`;
+      }, 500);
+    });

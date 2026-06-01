@@ -1,7 +1,5 @@
 const mongoose = require('mongoose');
 const slugify = require('slugify');
-const validator = require('validator');
-const User = require('./userModel');
 
 const tourSchema = new mongoose.Schema(
   {
@@ -20,6 +18,7 @@ const tourSchema = new mongoose.Schema(
         'Tour name must only contain alphabetical characters.',
       ], */
     },
+    slug: String,
     // convert to URL optimized string
     /* e.g. Hello World -> hello-world */
     slugifiedName: String,
@@ -151,9 +150,9 @@ tourSchema.virtual('reviews', {
 });
 
 // DOCUMENT MIDDLEWARE: runs before .save() and .create()
-tourSchema.pre('save', function (next) {
+tourSchema.pre('save', function () {
+  this.slug = slugify(this.name, { lower: true });
   this.slugifiedName = slugify(this.name, { lower: true });
-  next();
 });
 
 /* // embed user doc by POSTED user id
@@ -179,29 +178,32 @@ tourSchema.post('save', function (doc, next) {
 
 // QUERY MIDDLEWARE: offer secret query that secret tour is hidden in public API.
 // apply regular expression to all query functions starts with find
-tourSchema.pre(/^find/, function (next) {
-  this.find({ secretTour: { $ne: true } });
-  this.start = Date.now();
-  next();
-});
+// tourSchema.pre(/^find/, function (next) {
+//   // Filter to exclude secret tours
+//   this.setOptions({ lean: false });
+//   if (this.getFilter && !this.getFilter().secretTour) {
+//     this.setQuery({ ...this.getFilter(), secretTour: { $ne: true } });
+//   }
+//   this.start = Date.now();
+//   next();
+// });
 
 // 2ND QUERY MIDDLEWARE
-tourSchema.post(/^find/, function (docs, next) {
-  console.log(
-    `Time taken for tour query middleware: ${Date.now() - this.start} ms`
-  );
-  //console.log(docs[0]);
-  next();
-});
+// tourSchema.post(/^find/, function (docs) {
+//   console.log(
+//     `Time taken for tour query middleware: ${Date.now() - this.start} ms`
+//   );
+//   //console.log(docs[0]);
+// });
 
 // 3RD QUERY MIDDLEWARE: populate guides field data
-tourSchema.pre(/^find/, function (next) {
-  this.populate({
-    path: 'guides',
-    select: '-__v -passwordChangedAt',
-  });
-  next();
-});
+// tourSchema.pre(/^find/, function (next) {
+//   this.populate({
+//     path: 'guides',
+//     select: '-__v -passwordChangedAt',
+//   });
+//   next();
+// });
 
 /* // AGGREGATION MIDDLEWARE: remove secret tour from regular aggregation
 tourSchema.pre('aggregate', function (next) {

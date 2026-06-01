@@ -1,0 +1,142 @@
+extends adminBase
+
+block content
+  .mx-auto.max-w-2xl.space-y-8.animate-fade-in
+    .rounded-lg.border-t-4.border-amber-500.bg-white.p-8.shadow-lg
+      .mb-6.flex.items-end.gap-6
+        img.h-24.w-24.rounded-full.border-4.border-amber-500(src='/img/users/' + user.photo, alt=user.username)
+        .flex-1
+          h2.text-3xl.font-bold.text-gray-900= user.username
+          p.text-gray-600= user.email
+          span.mt-2.inline-block.rounded-full.bg-amber-100.px-3.py-1.text-sm.font-bold.text-amber-800= user.role.toUpperCase()
+
+      .mt-6.grid.grid-cols-3.gap-4.border-t.border-gray-200.pt-6
+        .text-center
+          p.text-sm.text-gray-600 Account Type
+          p.text-lg.font-bold.text-amber-600 Admin
+        .text-center
+          p.text-sm.text-gray-600 Account Status
+          p.text-lg.font-bold.text-green-600 Active
+        .text-center
+          p.text-sm.text-gray-600 Member Since
+          p.text-lg.font-bold.text-gray-900= user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'
+
+    .rounded-lg.border-t-4.border-blue-500.bg-white.p-8.shadow-lg
+      h3.mb-6.text-2xl.font-bold.text-gray-900 Update Profile
+      form#updateProfileForm.space-y-4
+        .grid.grid-cols-2.gap-4
+          .form-group
+            label.mb-2.block.text-sm.font-bold.text-gray-700 Username
+            input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='text', id='username', name='username', value=user.username, required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+          .form-group
+            label.mb-2.block.text-sm.font-bold.text-gray-700 Email
+            input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='email', id='email', name='email', value=user.email, required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+        .flex.gap-4
+          button.flex-1.rounded-lg.bg-gradient-to-r.from-blue-500.to-blue-600.px-6.py-3.font-bold.text-white.transition.transform(type='submit', class='hover:shadow-lg hover:scale-105')
+            | Update Profile
+          button.flex-1.rounded-lg.bg-gray-300.px-6.py-3.font-bold.text-gray-900.transition(type='reset', class='hover:bg-gray-400')
+            | Reset
+
+    .rounded-lg.border-t-4.border-red-500.bg-white.p-8.shadow-lg
+      h3.mb-6.text-2xl.font-bold.text-gray-900 Change Password
+      form#changePasswordForm.space-y-4
+        .form-group
+          label.mb-2.block.text-sm.font-bold.text-gray-700 Current Password
+          input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='password', id='currentPassword', name='passwordCurrent', required, class='focus:outline-none focus:ring-2 focus:ring-red-500')
+        .form-group
+          label.mb-2.block.text-sm.font-bold.text-gray-700 New Password
+          input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='password', id='newPassword', name='password', required, minlength='8', class='focus:outline-none focus:ring-2 focus:ring-red-500')
+        .form-group
+          label.mb-2.block.text-sm.font-bold.text-gray-700 Confirm New Password
+          input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='password', id='confirmPassword', name='passwordConfirm', required, minlength='8', class='focus:outline-none focus:ring-2 focus:ring-red-500')
+        p.text-xs.text-gray-600 Password must be at least 8 characters long
+        button.w-full.rounded-lg.bg-gradient-to-r.from-red-500.to-red-600.px-6.py-3.font-bold.text-white.transition.transform(type='submit', class='hover:shadow-lg hover:scale-105')
+          | Change Password
+
+    .rounded-lg.bg-gradient-to-br.from-gray-900.to-gray-800.p-8.text-white.shadow-lg
+      h3.mb-6.text-2xl.font-bold Account Information
+      .grid.grid-cols-2.gap-6
+        .space-y-3
+          .flex.justify-between
+            span.text-gray-300 Account ID
+            span.font-mono.font-bold= user._id.toString().slice(-8)
+          .flex.justify-between
+            span.text-gray-300 Account Type
+            span.font-bold.text-amber-400 Administrator
+          .flex.justify-between
+            span.text-gray-300 Status
+            span.font-bold.text-green-400 Active
+        .space-y-3
+          .flex.justify-between
+            span.text-gray-300 Joined
+            span.font-bold= user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'
+          .flex.justify-between
+            span.text-gray-300 Last Updated
+            span.font-bold= user.updatedAt ? new Date(user.updatedAt).toLocaleDateString() : 'N/A'
+          .flex.justify-between
+            span.text-gray-300 Role
+            span.font-bold.text-amber-400.uppercase= user.role
+
+  script.
+    document.getElementById('updateProfileForm')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+
+      try {
+        const response = await fetch('/admin/api/profile', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(Object.fromEntries(formData))
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert('Profile updated successfully', 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showAlert(data.message || 'Error updating profile', 'error');
+        }
+      } catch (error) {
+        showAlert('Error: ' + error.message, 'error');
+      }
+    });
+
+    document.getElementById('changePasswordForm')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showAlert('Passwords do not match', 'error');
+        return;
+      }
+
+      const formData = new FormData(this);
+
+      try {
+        const response = await fetch('/api/v1/users/updatepassword', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(Object.fromEntries(formData))
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showAlert('Password changed successfully', 'success');
+          this.reset();
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showAlert(data.message || 'Error changing password', 'error');
+        }
+      } catch (error) {
+        showAlert('Error: ' + error.message, 'error');
+      }
+    });

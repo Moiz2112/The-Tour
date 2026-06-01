@@ -11,6 +11,9 @@ const {
   getMyBilling,
   getMyReviews,
   getTestPage,
+  getToursPage,
+  getAboutPage,
+  getContactPage,
 } = require('../controllers/viewController');
 
 const { protect, isLoggedIn } = require('../controllers/authController');
@@ -38,7 +41,10 @@ router.get('/my-reviews', protect, getMyReviews);
 router.use(isLoggedIn);
 
 router.get('/', createBookingCheckout, getHomePage);
-router.get('/tours/:slugifiedName', getTourPage);
+router.get('/tours', getToursPage);
+router.get('/about', getAboutPage);
+router.get('/contact', getContactPage);
+router.get('/tours/:slug', getTourPage);
 router.get('/login', loginPage);
 router.get('/register', registerPage);
 router.get('/test', getTestPage);

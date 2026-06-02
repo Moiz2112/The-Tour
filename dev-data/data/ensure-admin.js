@@ -4,10 +4,11 @@ const User = require('../../models/userModel');
 
 dotenv.config({ path: './config.env' });
 
-const DB = process.env.DATABASE.replace(
-  '<PASSWORD>',
-  process.env.DATABASE_PASSWORD
-);
+const DB = 'mongodb://localhost:27017/tour-app';
+// const DB = process.env.DATABASE.replace(
+//   '<PASSWORD>',
+//   process.env.DATABASE_PASSWORD
+// );
 
 const adminConfig = {
   username: process.env.ADMIN_USERNAME || 'TravelEaseAdmin',
@@ -17,9 +18,8 @@ const adminConfig = {
 };
 
 const ensureAdmin = async () => {
-  await mongoose.connect(DB);
-
   try {
+    await mongoose.connect(DB);
     let adminUser = await User.findOne({ email: adminConfig.email }).select(
       '+password'
     );

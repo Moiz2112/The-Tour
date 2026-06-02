@@ -153,10 +153,15 @@ app.use('/api/v1/tours', tourRouter);
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/reviews', reviewRouter);
 app.use('/api/v1/bookings', bookingRouter);
-app.get(['/admin', '/admin/dashboard'], protect, restrictTo('admin'), (req, res) => {
-  res.redirect('/admin/api/dashboard');
-});
 app.use('/admin/api', adminRouter);
+app.get(
+  ['/admin', '/admin/dashboard'],
+  protect,
+  restrictTo('admin'),
+  (req, res) => {
+    res.redirect('/admin/api/dashboard');
+  }
+);
 
 // handle undefined route
 app.all('*', (req, res, next) => {

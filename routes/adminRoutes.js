@@ -19,6 +19,7 @@ const {
   updateUser,
   updateBooking,
   deleteReview,
+  deleteBooking,
   updateAdminProfile,
 } = require('../controllers/adminController');
 

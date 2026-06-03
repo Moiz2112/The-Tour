@@ -55,7 +55,12 @@ const login = async (email, password) => {
         showAlert('success', 'You log in successfully.');
 
         window.setTimeout(() => {
-          location.assign(getPostLoginRedirect());
+          // Check if user is admin and redirect to admin dashboard
+          if (response.data.data.user.role === 'admin') {
+            location.assign('/admin/dashboard');
+          } else {
+            location.assign(getPostLoginRedirect());
+          }
         }, 1000);
       }
     })

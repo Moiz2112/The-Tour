@@ -20,7 +20,7 @@ block content
               th.px-6.py-4.text-left.font-bold Booking ID
               th.px-6.py-4.text-left.font-bold User
               th.px-6.py-4.text-left.font-bold Tour
-              th.px-6.py-4.text-left.font-bold Price
+              th.px-6.py-4.text-left.font-bold Price (PKR)
               th.px-6.py-4.text-left.font-bold Date
               th.px-6.py-4.text-left.font-bold Status
               th.px-6.py-4.text-center.font-bold Actions
@@ -36,7 +36,7 @@ block content
                 td.px-6.py-4
                   span.font-medium.text-gray-900= booking.tour && booking.tour.name ? booking.tour.name : 'Tour unavailable'
                 td.px-6.py-4
-                  span.font-bold.text-green-600= '$' + booking.price
+                  span.font-bold.text-green-600= formatPkr(booking.price)
                 td.px-6.py-4.text-sm.text-gray-600
                   .flex.flex-col
                     span= new Date(booking.createdAt).toLocaleDateString()
@@ -47,7 +47,7 @@ block content
                   span(class=statusColor + ' px-3 py-1 rounded-full text-xs font-bold')= statusLabel
                 td.px-6.py-4
                   .flex.justify-center
-                    button.edit-booking.rounded-md.bg-blue-500.px-3.py-1.text-sm.font-medium.text-white.transition.transform(type='button', data-id=booking._id, data-price=booking.price, data-paid=booking.paid, class='hover:bg-blue-600 hover:scale-105')
+                    button.edit-booking.rounded-md.bg-blue-500.px-3.py-1.text-sm.font-medium.text-white.transition.transform(type='button', data-id=booking._id, data-price=toPkrAmount(booking.price), data-paid=booking.paid, class='hover:bg-blue-600 hover:scale-105')
                       | Edit
                     button.delete-booking.rounded-md.bg-red-500.ml-2.px-3.py-1.text-sm.font-medium.text-white.transition.transform(type='button', data-id=booking._id, class='hover:bg-red-600 hover:scale-105')
                       | Delete
@@ -69,9 +69,9 @@ block content
         h3.text-sm.font-medium.opacity-90 Total Bookings
         p.mt-2.text-3xl.font-bold= total
       .rounded-lg.bg-gradient-to-br.from-blue-400.to-blue-600.p-6.text-white.shadow-lg
-        h3.text-sm.font-medium.opacity-90 Page Total Revenue
-        - var pageRevenue = bookings.reduce(function(sum, currentBooking) { return sum + currentBooking.price; }, 0);
-        p.mt-2.text-3xl.font-bold= '$' + pageRevenue.toFixed(2)
+        h3.text-sm.font-medium.opacity-90 Page Total Revenue (PKR)
+        - var pageRevenue = bookings.reduce(function(sum, currentBooking) { return sum + toPkrAmount(currentBooking.price); }, 0);
+        p.mt-2.text-3xl.font-bold= formatPkrAmount(pageRevenue)
       .rounded-lg.bg-gradient-to-br.from-purple-400.to-purple-600.p-6.text-white.shadow-lg
         h3.text-sm.font-medium.opacity-90 Showing Page
         p.mt-2.text-3xl.font-bold= page
@@ -85,8 +85,8 @@ block content
       form#editBookingForm.space-y-4
         input#bookingId(type='hidden', name='bookingId')
         .form-group
-          label.mb-2.block.text-sm.font-bold.text-gray-700 Price
-          input#bookingPrice.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='number', name='price', min='0', step='0.01', required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
+          label.mb-2.block.text-sm.font-bold.text-gray-700 Price (PKR)
+          input#bookingPrice.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='number', name='price', min='0', step='1000', required, class='focus:outline-none focus:ring-2 focus:ring-blue-500')
         .form-group
           label.mb-2.block.text-sm.font-bold.text-gray-700 Payment Status
           select#bookingPaid.w-full.rounded-lg.border.border-gray-300.px-4.py-3(name='paid', class='focus:outline-none focus:ring-2 focus:ring-blue-500')

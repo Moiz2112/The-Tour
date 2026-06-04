@@ -44,14 +44,14 @@ block content
                 tr
                   th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 User
                   th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Tour
-                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Price
+                  th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Price (PKR)
                   th.px-4.py-3.text-left.text-xs.font-semibold.uppercase.tracking-wide.text-slate-500 Date
               tbody.divide-y.divide-slate-100.bg-white
                 each booking in bookings
                   tr.transition(class='hover:bg-slate-50')
                     td.px-4.py-4.text-sm.font-medium.text-slate-900= booking.user && booking.user.username ? booking.user.username : 'Unknown user'
                     td.px-4.py-4.text-sm.text-slate-600= booking.tour && booking.tour.name ? booking.tour.name : 'Unknown tour'
-                    td.px-4.py-4.text-sm.text-slate-600 $#{booking.price || 0}
+                    td.px-4.py-4.text-sm.text-slate-600= formatPkr(booking.price || 0)
                     td.px-4.py-4.text-sm.text-slate-600= formatDate(booking.createdAt)
         else
           .rounded-xl.border.border-dashed.border-slate-300.p-8.text-center.text-sm.text-slate-500

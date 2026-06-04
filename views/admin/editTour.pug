@@ -22,8 +22,8 @@ block content
 
       .grid.grid-cols-2.gap-4
         .form-group
-          label.mb-2.block.text-sm.font-bold.text-gray-700 Price ($)
-          input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='number', id='price', name='price', value=tour.price, step='0.01', required, class='focus:outline-none focus:ring-2 focus:ring-amber-500')
+          label.mb-2.block.text-sm.font-bold.text-gray-700 Price (PKR)
+          input.w-full.rounded-lg.border.border-gray-300.px-4.py-3(type='number', id='price', name='price', value=toPkrAmount(tour.price), step='1000', required, class='focus:outline-none focus:ring-2 focus:ring-amber-500')
         .form-group
           label.mb-2.block.text-sm.font-bold.text-gray-700 Difficulty
           select.w-full.rounded-lg.border.border-gray-300.px-4.py-3(id='difficulty', name='difficulty', required, class='focus:outline-none focus:ring-2 focus:ring-amber-500')
@@ -44,6 +44,8 @@ block content
           label.mb-2.block.text-sm.font-bold.text-gray-700 Current Image
           .rounded-lg.bg-gray-100.p-4
             img.max-h-64.rounded(src='/img/tours/' + tour.imageCover, alt='Tour image')
+
+      p.text-xs.text-gray-500 Prices are shown in PKR and rounded for cleaner local pricing.
 
       .flex.gap-4.pt-6
         button.flex-1.rounded-lg.bg-gradient-to-r.from-amber-500.to-amber-600.px-6.py-3.font-bold.text-white.transition.transform(type='submit', class='hover:shadow-lg hover:scale-105')

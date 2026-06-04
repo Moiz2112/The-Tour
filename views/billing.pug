@@ -21,7 +21,7 @@ mixin bill(tour, date, price, status)
     td.py-4.px-6
       | #{bookingDate} #{bookingTime}
     td.py-4.px-6
-      | $ #{price}
+      | #{formatPkr(price)}
     if status === true
       td.py-4.px-6
         .flex.items-center
@@ -68,7 +68,7 @@ block content
                     th.py-3.px-6(scope='col')
                       | Billing Date and Time
                     th.py-3.px-6(scope='col')
-                      | Purchase Amount
+                      | Purchase Amount (PKR)
                     th.py-3.px-6(scope='col')
                       | Status
                 

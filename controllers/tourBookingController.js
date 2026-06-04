@@ -4,6 +4,7 @@ const Booking = require('../models/bookingModel');
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const factory = require('./handlerFactory');
+const { toPkrAmount } = require('../utils/currency');
 
 exports.getCheckoutSession = catchAsync(async (req, res, next) => {
   // get the booked tour
@@ -25,8 +26,8 @@ exports.getCheckoutSession = catchAsync(async (req, res, next) => {
       {
         quantity: 1,
         price_data: {
-          currency: 'usd',
-          unit_amount: tour.price * 100,
+          currency: 'pkr',
+          unit_amount: toPkrAmount(tour.price) * 100,
           product_data: {
             name: `${tour.name} Tour`,
             description: tour.summary,

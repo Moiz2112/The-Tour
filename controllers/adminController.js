@@ -4,6 +4,7 @@ const Booking = require('../models/bookingModel');
 const Review = require('../models/reviewModel');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/appError');
+const { toUsdAmount } = require('../utils/currency');
 
 // ========================
 // TOURS API
@@ -21,7 +22,7 @@ exports.createTour = catchAsync(async (req, res, next) => {
     duration,
     maxGroupSize,
     difficulty,
-    price,
+    price: toUsdAmount(price),
     summary,
     description,
     imageCover: imageCover || 'tour-default.jpg',
@@ -47,7 +48,7 @@ exports.updateTour = catchAsync(async (req, res, next) => {
       duration,
       maxGroupSize,
       difficulty,
-      price,
+      price: typeof price !== 'undefined' ? toUsdAmount(price) : undefined,
       summary,
       description,
     },
@@ -144,7 +145,8 @@ exports.updateBooking = catchAsync(async (req, res, next) => {
 
   allowedFields.forEach((field) => {
     if (typeof req.body[field] !== 'undefined') {
-      updates[field] = req.body[field];
+      updates[field] =
+        field === 'price' ? toUsdAmount(req.body[field]) : req.body[field];
     }
   });
 

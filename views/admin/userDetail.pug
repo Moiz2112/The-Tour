@@ -69,7 +69,7 @@ block content
                   .flex-1
                     p.font-semibold.text-gray-900= booking.tour && booking.tour.name ? booking.tour.name : 'Tour unavailable'
                     p.text-sm.text-gray-500= new Date(booking.createdAt).toLocaleString()
-                  p.font-bold.text-green-600= '$' + booking.price
+                  p.font-bold.text-green-600= formatPkr(booking.price)
                   .ml-3
                     button.delete-booking.inline-block.rounded-md.bg-red-500.px-3.py-1.text-xs.font-medium.text-white(type='button', data-id=booking._id, class='hover:bg-red-600') Cancel
           else

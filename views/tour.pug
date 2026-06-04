@@ -160,6 +160,7 @@ block content
       h5.mb-2.text-3xl.font-bold.text-gray-900 What are you waiting for?
       p.mb-5.text-base.text-gray-500(class='sm:text-lg')
         | #{tour.duration} days. 1 adventure. Infinite memories. Make it yours today!
+      p.mb-5.text-xl.font-bold.text-amber-600= `${formatPkr(tour.price)} / person`
       .items-center.justify-center.space-y-4(class='sm:flex sm:space-y-0 sm:space-x-4')
         if user
           button#book-tour.text-white.font-semibold.rounded-lg.text-base.px-5.text-center.inline-flex.items-center.mr-2.mb-2(data-tour-id=`${tour.id}` type='button' class='bg-[#050708] hover:bg-[#050708]/90 focus:ring-4 focus:outline-none focus:ring-[#050708]/50 py-2.5 dark:focus:ring-[#050708]/50 dark:hover:bg-[#050708]/30')

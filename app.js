@@ -9,6 +9,11 @@ const mongoSanitize = require('express-mongo-sanitize');
 const xss = require('xss-clean');
 const hpp = require('hpp');
 const cookieParser = require('cookie-parser');
+const {
+  formatPkr,
+  formatPkrAmount,
+  toPkrAmount,
+} = require('./utils/currency');
 
 const tourRouter = require('./routes/tourRoutes');
 const userRouter = require('./routes/userRoutes');
@@ -79,6 +84,13 @@ app.use('/api', limiter);
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+  res.locals.formatPkr = formatPkr;
+  res.locals.formatPkrAmount = formatPkrAmount;
+  res.locals.toPkrAmount = toPkrAmount;
+  next();
+});
 
 // data sanitization aginst NoSQL query injection
 app.use(mongoSanitize());

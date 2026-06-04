@@ -26,7 +26,7 @@ mixin booking(booking)
     td.py-4.px-6
       | #{bookingDate} #{bookingTime}
     td.py-4.px-6
-      | $ #{booking.price}
+      | #{formatPkr(booking.price)}
     td.py-4.px-6
       | #{startDate}
     td.py-4.px-6
@@ -68,7 +68,7 @@ block content
                     th.py-3.px-6(scope='col')
                       | Booking Date and Time
                     th.py-3.px-6(scope='col')
-                      | Booking Price
+                      | Booking Price (PKR)
                     th.py-3.px-6(scope='col')
                       | Start Date
                     th.py-3.px-6(scope='col')
